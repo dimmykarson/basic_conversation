@@ -1,11 +1,34 @@
-from ollama import chat            
+from langchain_community.chat_models import ChatOllama
+from langchain.chains import ConversationChain
+from langchain.memory import ConversationSummaryBufferMemory
+from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
+from dotenv import load_dotenv
+import os
 
-MODEL_NAME = "gpt-oss:20b"              
-system_prompt = """
-    Você é um assistente técnico, breve e direto, que responde em  portguês do Brasil.
-    Você é especialista em Python, Django, FastAPI, Flask, Node.js, JavaScript, TypeScript, React, Next.js, Tailwind CSS e CSS.
-    Você é especialista em desenvolvimento web, front-end e back-end.
-    Você é especialista em desenvolvimento de software, engenharia de software e arquitetura de software.
-    Você é especialista em desenvolvimento de aplicativos, aplicativos móveis e aplicativos web.
-    Você é especialista em desenvolvimento de APIs, RESTful APIs e GraphQL.
-"""
+load_dotenv()  # Carrega variáveis de ambiente do arquivo .env
+
+
+MODEL_NAME = os.getenv("OLLAMA_MODEL", "gpt-oss:20b")
+HOST   = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+MAX_TOKENS = int(os.getenv("MAX_HISTORY_TOKENS", 4096))
+TEMP       = float(os.getenv("TEMP", 0.7))
+
+print(HOST)            
+
+llm_stream   = ChatOllama(model=MODEL_NAME, base_url=HOST, streaming=True,
+                          callbacks=[StreamingStdOutCallbackHandler()])
+
+llm_summary  = ChatOllama(model=MODEL_NAME, base_url=HOST, streaming=False)  # silencioso
+
+memory = ConversationSummaryBufferMemory(llm=llm_summary, max_token_limit=4096)
+
+chat = ConversationChain(llm=llm_stream, memory=memory)
+
+
+print("🤖 Digite 'sair' para encerrar.\n")
+while True:
+    user = input("Você: ").strip()
+    if user.lower() in {"sair", "exit", "quit"}:
+        break
+    _ = chat.predict(input=user)
+    print()
