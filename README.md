@@ -26,8 +26,8 @@ Conversação em memória **100 % offline** (ou on-prem), com streaming token-a-
 ## 📦 Instalação
 
 ```bash
-git clone https://github.com/seu-usuario/chatbot-ollama.git
-cd chatbot-ollama
+git clone https://github.com/dimmykarson/basic_conversation.git
+cd basic_conversation
 
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
